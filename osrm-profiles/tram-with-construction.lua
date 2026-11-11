@@ -151,7 +151,7 @@ function process_node(profile, node, result, relations)
       -- result.barrier = true -- disabled to allow routing through access=no
     end
   -- disable barrier check for construction profile
-  
+
   -- else
   --   local barrier = node:get_value_by_key("barrier")
   --   if barrier then

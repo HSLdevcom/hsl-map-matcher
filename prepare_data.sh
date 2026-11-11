@@ -22,8 +22,7 @@ curl -v -sSL -o ${NEW_DATA_DIR}/${OSM_DATA_FILE} ${OSM_DATA_URL}
 echo "New map data downloaded!"
 
 echo "Running OSRM binaries against the downloaded data..."
-for f in osrm-profiles/*.lua
-do
+for f in osrm-profiles/*.lua; do
   profile=$(basename $f .lua)
 
   echo "Processing routing network for profile ${profile}..."
