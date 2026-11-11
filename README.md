@@ -49,9 +49,12 @@ The app has the following endpoints:
   ```
 
 ## Running locally
+
+Requires Node 24 (see `.nvmrc`).
+
 ```
-yarn
-yarn start
+npm install
+npm start
 ```
 
 The app downloads all needed data on startup. After startup, the app is running on port 3000 (by default).
@@ -59,10 +62,18 @@ First, if old data is not available, the app downloads OSM data and calculates t
 
 Custom env variables are not needed, but it's possible to set them up by creating `.env`. Check the constants affected by env on [`src/constants.js`](src/constants.js).
 
+## Checks and tests
+
+```
+npm run check-and-build
+```
+
+This runs ESLint, the Prettier check and the offline smoke tests in `test/` (they write `lcov.info` and `junit.xml`). The tests don't download OSM data or build OSRM graphs.
+
 ## Running on Docker:
 
 ```
-docker build . -t hsl-map-matcher
+docker build --target production . -t hsl-map-matcher
 docker run -d -p 3000:3000 --name hsl-map-matcher hsl-map-matcher
 ```
 
@@ -85,3 +96,9 @@ curl -X POST -H "Content-Type: application/json" localhost:3000/match/bus -d '{"
 ```
 
 The easiest way to visualize the response is probably saving it as GeoJSON file and open it with QGIS. Remove 'confidence' -property from the response, as it's not part of the GeoJSON starndard and QGIS may not be able to open files with it.
+
+## CI/CD and releases
+
+CI uses the shared HSL workflow (`.github/workflows/ci-cd.yml`). Pushes to `main` publish `hsldevcom/hsl-map-matcher:edge`, and `v*` tags publish version tags. To release, run `npm version <x.y.z>` and `git push --follow-tags`.
+
+The Docker image is based on `node:24-trixie-slim` and not on the HSL bookworm base image, because the prebuilt OSRM binaries need glibc 2.38 or newer. See the comment in the `Dockerfile`.

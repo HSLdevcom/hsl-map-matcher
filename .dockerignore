@@ -1,4 +1,13 @@
-node_modules
 .git
+.gitignore
+.github
+node_modules
 data
 .env
+.venv
+test
+lcov.info
+junit.xml
+megalinter-reports
+AGENTS.md
+CLAUDE.md
