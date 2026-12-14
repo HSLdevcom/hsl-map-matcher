@@ -18,7 +18,7 @@ NEW_DATA_DIR="${tmp_dir}/${DATA_DIR}"
 
 echo "Fetching new map data..."
 mkdir -p ${NEW_DATA_DIR}
-curl -v -sSL -o ${NEW_DATA_DIR}/${OSM_DATA_FILE} ${OSM_DATA_URL}
+curl -v -sSL --fail --http1.1 --retry 5 --retry-all-errors --retry-delay 30 -o ${NEW_DATA_DIR}/${OSM_DATA_FILE} ${OSM_DATA_URL}
 echo "New map data downloaded!"
 
 echo "Running OSRM binaries against the downloaded data..."
