@@ -36,6 +36,9 @@ const updateDatasets = () => {
       console.error(
         `prepare_data.sh raised error and exited with code ${code}. See previous output for details.`,
       );
+
+      // The script only replaces data/ on success, so reload the previous datasets
+      initNetworks();
     }
   });
 };

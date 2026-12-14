@@ -2,7 +2,7 @@
 
 This is a map matching service to fit routes to OSM map data. The service is based on [OSRM](https://project-osrm.org/).
 
-Routes coming from Jore are not fitted correctly to the OSM, which is not nice looking on printed maps. During jore-import process (https://github.com/HSLdevcom/jore-graphql-import), this service will be called to fit the route to OSM data so that it follows the way precisely.
+Routes coming from Jore are not fitted correctly to the OSM, which is not nice looking on printed maps. During jore-import process (<https://github.com/HSLdevcom/jore-graphql-import>), this service will be called to fit the route to OSM data so that it follows the way precisely.
 
 Map matcher supports currently 3 profiles:
 - bus (fitting allowed to highways, including bus-specific roads)
@@ -21,7 +21,7 @@ The app has the following endpoints:
 
   Note that the update timestamp is osm.pbf modification time, so it doesn't tell the actual OSM data extraction time.
   Example return value:
-  ```
+  ```json
   {"mapDataLastUpdated":"2023-08-04T00:08:44.000Z"}
   ```
 
@@ -38,20 +38,23 @@ The app has the following endpoints:
   Matcher endpoint. Expects data to be a linestring geometry in GeoJSON format. Returns fitted geometry in GeoJSON format with confidence level.
 
   Example request:
-  ```
+  ```bash
   curl -X POST -H "Content-Type: application/json" localhost:3000/match/tram -d '{"geometry": {"coordinates": [[
   24.9316332, 60.153836],[24.9341208, 60.1548169],[24.9351178, 60.1553279],[24.933561, 60.1576866]]}}'
   ```
 
   Returns
-  ```
+  ```json
   {"confidence":0.434171662730074,"geometry":{"coordinates":[[24.931649,60.153831],[24.931674,60.153853],[24.931703,60.153893],[24.93172,60.153933],[24.931725,60.153968],[24.931721,60.154],[24.9317,60.154055],[24.931672,60.154118],[24.931612,60.154206],[24.931589,60.154245],[24.931577,60.154275],[24.931573,60.154304],[24.931575,60.154328],[24.931585,60.154354],[24.931597,60.154376],[24.93162,60.1544],[24.931647,60.154421],[24.931681,60.154442],[24.931716,60.154458],[24.931757,60.154474],[24.931815,60.154489],[24.93188,60.154502],[24.934098,60.154854],[24.934674,60.154945],[24.934744,60.154958],[24.934822,60.154976],[24.934894,60.155002],[24.93493,60.155018],[24.934975,60.155042],[24.935012,60.155069],[24.935046,60.155098],[24.935071,60.15513],[24.935089,60.155165],[24.935098,60.15521],[24.935093,60.155259],[24.935077,60.155295],[24.935062,60.155319],[24.934386,60.156369],[24.93408,60.156843],[24.93398,60.157002],[24.933611,60.157569],[24.933538,60.157683]],"type":"LineString"}}
   ```
 
 ## Running locally
-```
-yarn
-yarn start
+
+Requires Node 24 (see `.nvmrc`).
+
+```bash
+npm install
+npm start
 ```
 
 The app downloads all needed data on startup. After startup, the app is running on port 3000 (by default).
@@ -59,10 +62,18 @@ First, if old data is not available, the app downloads OSM data and calculates t
 
 Custom env variables are not needed, but it's possible to set them up by creating `.env`. Check the constants affected by env on [`src/constants.js`](src/constants.js).
 
-## Running on Docker:
+## Checks and tests
 
+```bash
+npm run check-and-build
 ```
-docker build . -t hsl-map-matcher
+
+This runs ESLint, the Prettier check and the offline smoke tests in `test/` (they write `lcov.info` and `junit.xml`). The tests don't download OSM data or build OSRM graphs.
+
+## Running on Docker
+
+```bash
+docker build --target production . -t hsl-map-matcher
 docker run -d -p 3000:3000 --name hsl-map-matcher hsl-map-matcher
 ```
 
@@ -75,13 +86,19 @@ Execute the sql query on the database, like:
 ```sql
 SELECT ST_AsGeoJSON( ST_MakeLine(pg.point ORDER BY index) )
 FROM point_geometry pg
-WHERE route_id = '1055' AND date_begin = '2025-03-03' AND direction = '1' 
+WHERE route_id = '1055' AND date_begin = '2025-03-03' AND direction = '1'
 ```
 
 Create the valid geojson from the result, and send it to the matcher. For example, with curl:
 
-```
+```bash
 curl -X POST -H "Content-Type: application/json" localhost:3000/match/bus -d '{"geometry": <paste the sql result here>}' > matched.geojson
 ```
 
 The easiest way to visualize the response is probably saving it as GeoJSON file and open it with QGIS. Remove 'confidence' -property from the response, as it's not part of the GeoJSON starndard and QGIS may not be able to open files with it.
+
+## CI/CD and releases
+
+CI uses the shared HSL workflow (`.github/workflows/ci-cd.yml`). Pushes to `main` publish `hsldevcom/hsl-map-matcher:edge`, and `v*` tags publish version tags. To release, run `npm version <x.y.z>` and `git push --follow-tags`.
+
+The Docker image is based on `node:24-trixie-slim` and not on the HSL bookworm base image, because the prebuilt OSRM binaries need glibc 2.38 or newer. See the comment in the `Dockerfile`.

@@ -134,3 +134,8 @@ data
 
 # mac
 .DS_Store
+
+# Test reports
+lcov.info
+junit.xml
+megalinter-reports

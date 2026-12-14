@@ -98,7 +98,7 @@ function setup()
         unclassified    = 25,
         residential     = 25,
         living_street   = 10,
-        service         = 15, 
+        service         = 15,
         construction    = 15, -- added to make highway=construction routable
       }
     },
@@ -165,7 +165,7 @@ function process_node(profile, node, result, relations)
       -- result.barrier = true -- disabled to allow routing through access=no
     end
   -- disable barrier check for construction profile
-  
+
   -- else
   --   local barrier = node:get_value_by_key("barrier")
   --   if barrier then

@@ -254,7 +254,7 @@ function process_way(profile, way, result, relations)
     -- toll=yes and oneway=reversible
 
     handle_constructions, -- our custom construction filter
-    
+
     WayHandlers.blocked_ways,
     WayHandlers.avoid_ways,
 
