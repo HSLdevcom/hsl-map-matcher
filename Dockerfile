@@ -3,7 +3,7 @@
 # binaries (node_osrm.node, osrm-extract, osrm-contract) need GLIBC_2.38 and GLIBCXX_3.4.32,
 # so they fail to load on bookworm. Debian trixie (glibc 2.41) works. The build fails early
 # below if a dependency update brings binaries that need a newer glibc (26.10.0 needs 2.43).
-FROM node:24-trixie-slim AS production
+FROM node:25-trixie-slim AS production
 
 ENV WORK=/opt/map-matcher
 ENV NODE_ENV=production
